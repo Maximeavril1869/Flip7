@@ -4,10 +4,15 @@ Le jeu de cartes **Flip 7**, en local, sans compte ni serveur. C'est une PWA : u
 
 ## Jouer
 
-- **2 à 6 joueurs**, chacun *Humain* ou *Ordi* (réglable dans le menu).
-- **Face à face** : iPad posé à plat, les joueurs du haut ont leur zone et leurs boutons retournés à 180°. Chacun appuie sur ses propres boutons.
-- **Passe-passe** : tout est visible de tous (comme à la table), il suffit de se passer l'appareil.
-- Objectif réglable : 100, 200 (défaut) ou 300 points.
+Deux modes (menu) :
+
+- **Contre l'ordi** : toi + 1 à 5 ordis, sur l'appareil, sans compte ni réseau (marche hors ligne).
+- **En ligne** : 2 humains maximum, **chacun sur son appareil** (iPhone, iPad, téléphone Android…), les ordis complètent la table (0 à 4). Il faut le compte du foyer (même connexion que Plan du jour et Mon Compte).
+  1. Le premier joueur choisit « En ligne », se connecte, règle les ordis et l'objectif, puis **Créer une partie** : un code à 4 lettres s'affiche.
+  2. Le second choisit « En ligne », se connecte, tape le code et **Rejoindre**.
+  3. Chacun ne voit les boutons *Piocher / Rester* que pendant son tour. La partie se reprend depuis le menu (« Parties en cours »), même après avoir fermé l'app.
+
+Objectif réglable : 100, 200 (défaut) ou 300 points.
 
 ## Règles implémentées
 
@@ -32,12 +37,22 @@ L'adresse sera `https://<utilisateur>.github.io/Flip7/`.
 
 | Fichier | Rôle |
 |---|---|
-| `engine.js` | Règles et ordinateur, sans DOM (testable sous Node) |
-| `app.js` | Interface |
+| `engine.js` | Règles et ordinateur, sans DOM (testable sous Node) ; points de reprise pour le jeu en ligne |
+| `app.js` | Interface (solo + en ligne) |
+| `en-ligne.js` | Brique commune « parties entre appareils » (Supabase), identique dans tous les jeux |
 | `style.css` | Mise en page |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA |
 
-Pour modifier le jeu hors ligne après une mise à jour, incrémenter `VERSION` dans `sw.js`.
+Pour qu'une mise à jour arrive hors ligne, incrémenter `VERSION` dans `sw.js` et `APP_VERSION` dans `app.js` (la version s'affiche en bas du menu).
+
+## Tests
+
+```
+node tests/engine.test.js                      # moteur
+PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/en_ligne.py   # deux appareils simulés + faux Supabase (Playwright)
+```
+
+Voir `ARCHITECTURE.md` et `CARNET_DE_BORD.md`.
 
 
 ## Licence

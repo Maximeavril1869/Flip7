@@ -25,6 +25,15 @@
     return a;
   }
 
+  function scoreOf(p) {
+    if (p.status === 'busted') return 0;
+    let s = p.nums.reduce((a, c) => a + c.v, 0);
+    if (p.mods.some(m => m.k === 'x2')) s *= 2;
+    s += p.mods.filter(m => m.k === 'plus').reduce((a, m) => a + m.v, 0);
+    if (p.flip7) s += 15;
+    return s;
+  }
+
   function freshHand() {
     return { nums: [], mods: [], second: null, bustCard: null, status: 'active', flip7: false, roundScore: 0 };
   }
@@ -64,14 +73,27 @@
     }
 
     /* ---------- Score ---------- */
-    scoreOf(p) {
-      if (p.status === 'busted') return 0;
-      let s = p.nums.reduce((a, c) => a + c.v, 0);
-      if (p.mods.some(m => m.k === 'x2')) s *= 2;
-      s += p.mods.filter(m => m.k === 'plus').reduce((a, m) => a + m.v, 0);
-      if (p.flip7) s += 15;
-      return s;
+    scoreOf(p) { return scoreOf(p); }
+
+    /* ---------- Sauvegarde / reprise (jeu en ligne) ---------- */
+    snapshot() {
+      return JSON.parse(JSON.stringify({
+        players: this.players, deck: this.deck, discard: this.discard,
+        dealer: this.dealer, round: this.round, target: this.target
+      }));
     }
+
+    static fromSnapshot(s, ui, rng) {
+      const g = Object.create(Game.prototype);
+      g.rng = rng || Math.random; g.ui = ui; g.target = s.target;
+      g.players = s.players; g.deck = s.deck; g.discard = s.discard;
+      g.dealer = s.dealer; g.round = s.round;
+      g.roundEnded = false; g.current = -1; g.lastEvent = null; g.aborted = false;
+      return g;
+    }
+
+    /* Point de reprise : l'interface peut en prendre un instantané (snapshot) pour pouvoir repartir de là. */
+    checkpoint(cp) { if (this.ui && this.ui.checkpoint) this.ui.checkpoint(this, cp); }
 
     countCards() {
       let n = this.deck.length + this.discard.length;
@@ -192,32 +214,41 @@
       }
     }
 
-    async playRound() {
-      this.collectHands();
-      this.round++;
-      this.roundEnded = false;
-      this.current = -1;
+    /* resume : null (nouvelle manche) | {k:'deal'} | {k:'turn', i} */
+    async playRound(resume) {
       const n = this.players.length;
-      await this.ev('roundStart', { dealer: this.players[this.dealer] });
+      let first = 1;
+      if (resume && resume.k === 'turn') {
+        first = resume.i;
+        this.roundEnded = false;
+        this.current = -1;
+      } else {
+        if (!resume) { this.collectHands(); this.round++; }
+        this.roundEnded = false;
+        this.current = -1;
+        this.checkpoint({ k: 'deal' });
+        await this.ev('roundStart', { dealer: this.players[this.dealer] });
 
-      // distribution initiale
-      for (let k = 1; k <= n; k++) {
-        const p = this.players[(this.dealer + k) % n];
-        if (this.roundEnded) break;
-        if (p.status !== 'active') continue;
-        const c = await this.draw();
-        if (!c) { this.roundEnded = true; break; }
-        await this.give(p, c, null);
+        // distribution initiale
+        for (let k = 1; k <= n; k++) {
+          const p = this.players[(this.dealer + k) % n];
+          if (this.roundEnded) break;
+          if (p.status !== 'active') continue;
+          const c = await this.draw();
+          if (!c) { this.roundEnded = true; break; }
+          await this.give(p, c, null);
+        }
       }
 
       // tours de table
       let guard = 0;
       while (!this.roundEnded && this.players.some(p => p.status === 'active') && guard++ < 400) {
-        for (let k = 1; k <= n; k++) {
+        for (let k = first; k <= n; k++) {
           const p = this.players[(this.dealer + k) % n];
           if (this.roundEnded) break;
           if (p.status !== 'active') continue;
           this.current = p.id;
+          this.checkpoint({ k: 'turn', i: k });
           const canStay = p.nums.length + p.mods.length > 0;
           let choice;
           if (p.human) {
@@ -236,6 +267,7 @@
             await this.give(p, c, null);
           }
         }
+        first = 1;
       }
       this.current = -1;
 
@@ -252,16 +284,31 @@
         if (top.length === 1) winner = top[0];
       }
       this.dealer = (this.dealer + 1) % n;
+      this.checkpoint({
+        k: 'end', winner: winner ? winner.id : null,
+        results: results.map(r => ({ pid: r.p.id, round: r.round, total: r.total, busted: r.busted, flip7: r.flip7 }))
+      });
       return { results, winner };
     }
 
-    async run() {
+    /* resume : null ou un point de reprise ({k:'deal'|'turn'|'end', ...}) */
+    async run(resume) {
       try {
+        let r = resume || null;
         for (;;) {
-          const { results, winner } = await this.playRound();
+          let out;
+          if (r && r.k === 'end') {
+            out = {
+              results: r.results.map(x => ({ p: this.players[x.pid], round: x.round, total: x.total, busted: x.busted, flip7: x.flip7 })),
+              winner: r.winner != null ? this.players[r.winner] : null
+            };
+          } else {
+            out = await this.playRound(r);
+          }
+          r = null;
           await this.ev('roundEnd', {});
-          await this.ui.roundEnd(this, results, winner);
-          if (winner) return winner;
+          await this.ui.roundEnd(this, out.results, out.winner);
+          if (out.winner) return out.winner;
         }
       } catch (e) {
         if (e instanceof Aborted) return null;
@@ -308,7 +355,7 @@
     }
   };
 
-  const api = { Game, makeDeck, Bots, Aborted };
+  const api = { Game, makeDeck, Bots, Aborted, scoreOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Flip7Engine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
