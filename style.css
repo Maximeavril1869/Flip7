@@ -57,12 +57,10 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 /* ---------- Plateau ---------- */
 .board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 0 8px 8px; }
 .row { display: flex; gap: 8px; flex: 1; min-height: 0; }
-.row.bottom { flex-wrap: wrap; align-content: stretch; }
-.zone { flex: 1 1 31%; }
-.board[data-n="2"] .zone, .board[data-n="4"] .zone { flex-basis: 46%; }
+.row.bottom { flex-direction: column; flex-wrap: nowrap; overflow-y: auto; }   /* une ligne par joueur */
 
 .zone {
-  flex: 1; min-width: 0; min-height: 0; background: var(--panel); border-radius: 18px; padding: 10px;
+  flex: 0 0 auto; min-width: 0; background: var(--panel); border-radius: 18px; padding: 10px;
   display: flex; flex-direction: column; gap: 6px; border: 3px solid transparent; overflow: hidden; position: relative;
 }
 .zone.turn { border-color: var(--accent); background: #1d3152; }
@@ -70,7 +68,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .zone.s-frozen { background: #1b3c4f; }
 .zone.s-stayed { background: #1f3b33; }
 .zone.targetable { border-color: var(--accent); animation: pulse .9s ease-in-out infinite; cursor: pointer; }
-.zhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.zinfo { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; }
+.zhead { display: flex; align-items: baseline; justify-content: flex-start; gap: 10px; min-width: 0; }
 .zhead .name { font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zhead .name small { color: var(--muted); font-weight: 600; font-size: 13px; }
 .zhead .total { font-size: 24px; font-weight: 900; color: var(--accent); }
@@ -81,7 +80,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .badge.stayed { background: var(--good); color: #06281b; }
 .badge.flip7 { background: var(--accent); color: #1b1b1b; }
 .pts { color: var(--ink); }
-.cards { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
+.cards { flex: 0 0 auto; min-height: calc(var(--cw) * 1.4); display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
 .card {
   width: var(--cw); height: calc(var(--cw) * 1.4); border-radius: 9px; display: grid; place-items: center;
   font-weight: 900; font-size: calc(var(--cw) * .56); color: #fff; background: var(--c, #556);

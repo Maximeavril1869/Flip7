@@ -18,3 +18,8 @@
 2. `APP_VERSION` 3, cache `flip7-v3`, `style.css` et scripts `?v=3` ; service worker passé de « cache d'abord » à « réseau d'abord sans cache HTTP, cache en secours » (une mise à jour est vue dès le lancement) ; test e2e : « Version 3 ».
 3. Le réglage de barre d'état n'est lu qu'à l'installation : supprimer l'icône de l'écran d'accueil puis la rajouter depuis Safari.
 4. Tests : moteur (6) + e2e en ligne (30) OK.
+
+## 2026-11-14 — Version 4 : une ligne par joueur
+1. Plateau : l'affichage en colonnes (2-3 joueurs côte à côte) est remplacé par une ligne par joueur sur toute la largeur ; nom, total, état et points de la manche en en-tête, cartes tirées en ligne dessous, boutons Piocher / Rester en bas du bloc du joueur concerné. Liste défilante au-delà de ce que l'écran peut contenir.
+2. `app.js` : en-tête enveloppé dans `.zinfo` ; `style.css` : `.row.bottom` en colonne.
+3. `APP_VERSION` 4, cache `flip7-v4`, scripts `?v=4`. Tests : moteur (6) + e2e en ligne (30) OK ; rendu vérifié par capture iPhone et iPad.

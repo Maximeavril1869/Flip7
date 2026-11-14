@@ -1,7 +1,7 @@
 /* Service worker : le jeu fonctionne hors ligne une fois chargé. */
-const VERSION = 'flip7-v3';
+const VERSION = 'flip7-v4';
 const FILES = [
-  './', './index.html', './style.css?v=3', './engine.js?v=3', './en-ligne.js?v=3', './app.js?v=3', './manifest.webmanifest',
+  './', './index.html', './style.css?v=4', './engine.js?v=4', './en-ligne.js?v=4', './app.js?v=4', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
 

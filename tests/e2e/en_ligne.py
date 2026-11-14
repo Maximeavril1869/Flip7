@@ -210,7 +210,7 @@ def main():
         a = device(browser, faux, url, 'Max')
         b = device(browser, faux, url, 'Claire')
         print('Connexion, création, adhésion')
-        check('version affichée', 'Version 3' in a.inner_text('.ver'))
+        check('version affichée', 'Version 4' in a.inner_text('.ver'))
         login(a, 'max@example.com')
         login(b, 'claire@example.com')
         a.click('#btnCreate')

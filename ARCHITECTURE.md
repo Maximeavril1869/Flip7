@@ -27,6 +27,8 @@ sw.js (cache hors ligne, same-origin uniquement)
 - Bandeau `#offbar` : réseau coupé (événement `offline` ou échec de la surveillance).
 
 ## Service worker
+Plateau : une ligne par joueur (`.zone` en colonne dans `.row.bottom`).
+
 Réseau d'abord (`cache: 'no-cache'`), cache en secours hors ligne. Ne traite que les requêtes de la même origine : les appels Supabase ne passent jamais par le cache (sinon une coupure réseau était masquée par `index.html`).
 
 ## Tests
