@@ -3,7 +3,7 @@
   'use strict';
   const E = window.Flip7Engine, EL = window.EnLigne;
   const { Game } = E;
-  const APP_VERSION = '2';
+  const APP_VERSION = '3';
   const $ = s => document.querySelector(s);
   const KEY = 'flip7.setup.v2', KEY_MAP = 'flip7.online.v1';
   const COLORS = ['#6b7280', '#e4572e', '#f08a24', '#d9a900', '#8aa61a', '#3a9d4f', '#12a38a', '#1b9bb8', '#2f7fd8', '#4c63d9', '#7a4fd6', '#b04fc4', '#d6458f'];

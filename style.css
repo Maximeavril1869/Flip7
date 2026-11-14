@@ -18,7 +18,7 @@ html, body {
 }
 #app {
   height: 100dvh; display: flex; flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: calc(env(safe-area-inset-top) + 28px) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .screen[hidden], #overlay[hidden], #modal[hidden] { display: none; }
