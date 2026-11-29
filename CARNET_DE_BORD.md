@@ -13,6 +13,14 @@
 - Pas de plateau « affichage seul » pour Flip 7 (non demandé).
 - À faire par le propriétaire : valider sur appareils réels (iPhone / iPad / Android).
 
+## 2026-11-29 — 5 : nouvelle identité visuelle « Néon » (mode sombre)
+
+- Palette D : fond #12081F, surfaces #231238 / #2E1A4A, bordures #3A2260, texte #F5EEFF, texte secondaire #B9A6D6, accent #FF3EA5.
+- Polices : Avenir Next, titres Futura (polices système d'iOS, aucune police chargée depuis le réseau : l'app reste locale et hors ligne).
+- Couleurs : `style.css` (variables `--bg`, `--panel`, `--accent`…).
+- Les couleurs des cartes (familles de couleurs du jeu) ne changent pas.
+- Vérifié par captures navigateur (390×844, mode sombre) : aucune erreur de script. Rendu réel sur iPhone / iPad Pro à valider par l'auteur.
+
 ## 2026-11-14 — Version 3 : en-tête sous la zone floutée d'iOS, cache
 1. Alignement sur 5 Rois v15 (validé sur iPhone 16e) : barre d'état `apple-mobile-web-app-status-bar-style` = `default` ; marge haute 28 (ajoutée, il n'y en avait pas) px sous la zone sûre, pour que le titre sorte de la zone floutée d'iOS (~75 pt).
 2. `APP_VERSION` 3, cache `flip7-v3`, `style.css` et scripts `?v=3` ; service worker passé de « cache d'abord » à « réseau d'abord sans cache HTTP, cache en secours » (une mise à jour est vue dès le lancement) ; test e2e : « Version 3 ».

@@ -33,3 +33,19 @@ Réseau d'abord (`cache: 'no-cache'`), cache en secours hors ligne. Ne traite qu
 
 ## Tests
 `tests/engine.test.js` (Node) et `tests/e2e/en_ligne.py` (Playwright, deux contextes, faux Supabase en mémoire).
+
+## Identité visuelle (5, 2026-11-29)
+
+Palette « Néon » (mode sombre uniquement, iPhone et iPad Pro toujours en sombre).
+
+| Rôle | Valeur |
+|---|---|
+| Fond | #12081F |
+| Surfaces | #231238 / #2E1A4A |
+| Bordures | #3A2260 |
+| Texte | #F5EEFF |
+| Texte secondaire | #B9A6D6 |
+| Accent | #FF3EA5 |
+
+Emplacement : `style.css` (variables `--bg`, `--panel`, `--accent`…).
+Polices : Avenir Next, titres Futura (système iOS, rien n'est chargé depuis le réseau).
