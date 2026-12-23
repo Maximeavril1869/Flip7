@@ -3,7 +3,7 @@
   'use strict';
   const E = window.Flip7Engine, EL = window.EnLigne;
   const { Game } = E;
-  const APP_VERSION = '5';
+  const APP_VERSION = '6';
   const $ = s => document.querySelector(s);
   const KEY = 'flip7.setup.v2', KEY_MAP = 'flip7.online.v1';
   const COLORS = ['#6b7280', '#e4572e', '#f08a24', '#d9a900', '#8aa61a', '#3a9d4f', '#12a38a', '#1b9bb8', '#2f7fd8', '#4c63d9', '#7a4fd6', '#b04fc4', '#d6458f'];
@@ -77,6 +77,7 @@
           <div class="pills">
             <button class="pill ${!online ? 'on' : ''}" data-mode="solo">Contre l’ordi</button>
             <button class="pill ${online ? 'on' : ''}" data-mode="online">En ligne</button>
+            <button class="pill" id="btnVengeance">Vengeance</button>
           </div>
         </div>
         ${body}
@@ -106,6 +107,7 @@
     else if (d.bots !== undefined) setup.bots = +d.bots;
     else if (d.target) setup.target = +d.target;
     else if (t.id === 'btnStart') { save(); startSolo(); return; }
+    else if (t.id === 'btnVengeance') { save(); location.href = 'vengeance/index.html'; return; }
     else if (t.id === 'btnRules2') { showRules(); return; }
     else if (t.id === 'ol-login') {
       olError = '';

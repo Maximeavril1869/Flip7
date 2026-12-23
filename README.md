@@ -23,6 +23,10 @@ Objectif réglable : 100, 200 (défaut) ou 300 points.
 - Le ×2 double les numéros, les bonus +N s'ajoutent ensuite.
 - Fin de partie à la fin de la manche où quelqu'un atteint l'objectif ; égalité en tête = manche supplémentaire.
 
+## Mode Vengeance
+
+Bouton « Vengeance » du menu : une version plus agressive, avec ses propres cartes (malus, vols, échanges) et ses trois niveaux d'ordinateur. Solo, en ligne à deux et plateau iPad. Trois joueurs au minimum : à deux humains, il faut au moins un ordinateur. Option « Brutale » dans l'accueil du mode. Le détail des règles est dans l'application. Égalité en tête : manche supplémentaire.
+
 ## Installer sur iPad / iPhone
 
 1. Ouvrir l'adresse du jeu dans Safari.
@@ -41,6 +45,7 @@ L'adresse sera `https://<utilisateur>.github.io/Flip7/`.
 | `app.js` | Interface (solo + en ligne) |
 | `en-ligne.js` | Brique commune « parties entre appareils » (Supabase), identique dans tous les jeux |
 | `style.css` | Mise en page |
+| `vengeance/` | Mode Vengeance : page, moteur (`jeu.js`) et affichage (`vue.js`) séparés |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA |
 
 Pour qu'une mise à jour arrive hors ligne, incrémenter `VERSION` dans `sw.js` et `APP_VERSION` dans `app.js` (la version s'affiche en bas du menu).
@@ -49,6 +54,9 @@ Pour qu'une mise à jour arrive hors ligne, incrémenter `VERSION` dans `sw.js` 
 
 ```
 node tests/engine.test.js                      # moteur
+node --test tests/vengeance/moteur.test.js     # moteur du mode Vengeance
+python3 tests/vengeance/solo.py                # parcours solo Vengeance
+python3 tests/vengeance/en_ligne.py            # Vengeance à deux appareils
 PYTHONDONTWRITEBYTECODE=1 python3 tests/e2e/en_ligne.py   # deux appareils simulés + faux Supabase (Playwright)
 ```
 

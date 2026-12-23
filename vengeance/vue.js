@@ -1,0 +1,23 @@
+/* Flip 7, mode Vengeance — affichage. */
+(function () {
+  'use strict';
+  var J = window.Jeu, AC = J.AC;
+  function A(a) { return window.Noyau.act(a); } function Se(s) { return window.Noyau.sel(s); }
+  function carte(k, x, at) { var t = at ? 'button' : 'div', n = k.t === 'n'; return '<' + t + ' class="c ' + (n ? (k.v === 0 ? 'zero' : k.s ? 'spe' : 'num') : k.t === 'm' ? 'malus' : 'action') + ' ' + (x || '') + '"' + (at || '') + (n && !k.s && k.v ? ' style="background:hsl(' + (k.v * 27 + 180) + ' 62% 78%)"' : '') + '>' + (n ? k.v + (k.s ? '<span class="p">' + (k.s === 'm' ? 'malchance' : 'chance') + '</span>' : '') : k.t === 'm' ? (k.v === 'd' ? '÷2' : '−' + k.v) : '<span class="gros">' + AC[k.k].s + '</span>') + '</' + t + '>'; }
+  function rend(c) {
+    var G = c.G, R = c.R, me = c.me, S = c.S, z = '', ac = '', msg, e = R.phase === 'choix' ? R.file[0] : null, C = e && c.actif ? J.cibles(G) : [], ech = e && e.c.k === 'ec';
+    G.seats.forEach(function (s, p) {
+      var l = R.li[p], viseJ = C.indexOf(p) >= 0;
+      function k(x) { var ok = C.some(function (y) { return y[0] === p && y[1] === x.i; }) && !(ech && S.x && S.x[0] === p && S.x[1] !== x.i), on = S.x && S.x[1] === x.i; return carte(x, (ok ? 'can ' : '') + (on ? 'on ' : '') + (R.nv === x.i ? 'neuf' : ''), !ok ? '' : ech ? (S.x && !on ? A({ t: 'vise', x: S.x, y: [p, x.i] }) : Se(p + ':' + x.i)) : A({ t: 'vise', x: [p, x.i] })); }
+      z += '<div class="zone ' + l.st + (R.turn === p && R.phase !== 'over' ? ' ici' : '') + '"><div class="nm"><span>' + c.nom(p) + (l.st === 'reste' ? ' · reste' : l.st === 'saute' ? ' · sauté' : '') + '</span><em>+' + J.score(G, p) + ' · total ' + G.totals[p] + '</em></div><div class="lgn">' + (l.n.slice().sort(function (a, b) { return a.v - b.v; }).map(k).join('') + l.m.map(k).join('') + (l.x ? carte(l.x, 'faux') : '') || '<span class="inf">pas encore de carte</span>') + '</div>' + (viseJ ? '<button class="btn sun vise"' + A({ t: 'vise', x: p }) + '>Viser ' + (p === me ? 'moi' : c.nom(p)) + '</button>' : '') + '</div>'; });
+    var q = me >= 0 ? R.li[me] : null;
+    if (R.phase === 'over') msg = 'Manche terminée';
+    else if (e) msg = (c.actif ? '' : c.nom(R.turn) + ' choisit. ') + (e.c.t === 'm' ? 'Malus ' + (e.c.v === 'd' ? '÷2' : '−' + e.c.v) + (c.actif ? ' : à qui ?' : '') : AC[e.c.k].n + ' : ' + (ech && S.x ? 'touche la carte d\'un autre joueur' : AC[e.c.k].d));
+    else if (R.phase === 'sept') msg = c.actif ? 'Flip 7 ! Que fais-tu des 15 points ?' : c.nom(R.turn) + ' a fait un Flip 7'; else msg = c.actif ? (J.peutRester(G, me) ? 'Piocher ou rester ?' : q.n.length ? 'Avec un 0, tu dois continuer jusqu\'à 7 numéros' : 'Pioche ta première carte') : 'Au tour de ' + c.nom(R.turn) + '…';
+    if (c.actif && R.phase === 'jeu') ac = '<button class="btn sun"' + A({ t: 'pio' }) + '>Piocher</button><button class="btn ghost"' + (J.peutRester(G, me) ? '' : ' disabled') + A({ t: 'reste' }) + '>Rester (+' + J.score(G, me) + ')</button>';
+    if (c.actif && R.phase === 'sept') ac = '<button class="btn sun"' + A({ t: 'sept' }) + '>+15 pour moi</button>' + G.seats.map(function (s, p) { return p === me ? '' : '<button class="btn ghost"' + A({ t: 'sept', q: p }) + '>−15 à ' + c.nom(p) + '</button>'; }).join('');
+    return { sous: 'Objectif ' + G.opt.but + ' · pioche ' + G.mem.pio.length, opps: '', table: '<div class="zones">' + z + '</div>', msg: msg, mine: '', actions: ac };
+  }
+  window.Vue = { rend: rend, sel: function (S, s) { var x = s.split(':').map(Number); S.x = S.x && S.x[1] === x[1] ? null : x; }, hero: function () { return [{ t: 'n', v: 13, s: 'c' }, { t: 'n', v: 7, s: 'm' }, { t: 'm', v: 'd' }, { t: 'a', k: 'vo' }].map(function (x) { return carte(x); }).join(''); },
+    regles: '<h4>But</h4><p>Atteindre l\'objectif en cumulant les manches. À la fin d\'une manche où quelqu\'un l\'atteint, le plus haut total gagne.</p><h4>À ton tour</h4><p>Pioche ou reste. Un numéro que tu as déjà te fait sauter : 0 point. Sept numéros différents : la manche s\'arrête, +15.</p><h4>La différence</h4><p>Rester ne protège plus : tes cartes peuvent être volées, échangées ou alourdies tant que la manche dure.</p><h4>Numéros spéciaux</h4><ul><li><b>0</b> : ta manche vaut 0, sauf Flip 7. Tu ne peux pas rester.</li><li><b>7 de malchance</b> : tu perds toutes tes autres cartes.</li><li><b>13 porte-bonheur</b> : tu peux avoir un second 13.</li></ul><h4>Malus (à donner)</h4><p>−2, −4, −6, −8, −10 et ÷2, à donner à un joueur qui n\'a pas sauté.</p><h4>Actions</h4><ul>' + Object.keys(AC).map(function (k) { return '<li><b>' + AC[k].n + '</b> : ' + AC[k].d + '.</li>'; }).join('') + '</ul><p>Un doublon reçu par échange ou par vol fait sauter aussi.</p>' };
+})();

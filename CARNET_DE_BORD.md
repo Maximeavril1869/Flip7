@@ -31,3 +31,11 @@
 1. Plateau : l'affichage en colonnes (2-3 joueurs côte à côte) est remplacé par une ligne par joueur sur toute la largeur ; nom, total, état et points de la manche en en-tête, cartes tirées en ligne dessous, boutons Piocher / Rester en bas du bloc du joueur concerné. Liste défilante au-delà de ce que l'écran peut contenir.
 2. `app.js` : en-tête enveloppé dans `.zinfo` ; `style.css` : `.row.bottom` en colonne.
 3. `APP_VERSION` 4, cache `flip7-v4`, scripts `?v=4`. Tests : moteur (6) + e2e en ligne (30) OK ; rendu vérifié par capture iPhone et iPad.
+
+## 2026-12-23 — 6 : mode Vengeance et correction du cache
+
+1. Nouveau mode « Vengeance » dans le dossier `vengeance/`, ouvert depuis le menu : solo, en ligne, plateau.
+2. Cause : tous les jeux partagent la même adresse GitHub Pages, donc le même espace de caches. À l'activation, `sw.js` effaçait tous les caches sauf le sien, y compris ceux des autres applications, qui ne s'ouvraient alors plus hors ligne.
+3. `sw.js` n'efface plus que les caches dont le nom commence par `flip7-v`.
+4. `APP_VERSION` 6 (Flip 7 et Vengeance), cache `flip7-v6`, fichiers `?v=6`.
+5. Tests : moteurs, parcours solo et en ligne du mode Vengeance, en ligne de Flip 7.

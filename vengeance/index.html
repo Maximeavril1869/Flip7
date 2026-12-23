@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#160710">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vengeance">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon-192.png">
+<title>Vengeance</title>
+<link rel="stylesheet" href="noyau.css?v=6">
+<style>
+/* Identité propre au jeu */
+:root{--fond:#160710;--carte:#2A101C;--trait:#5A2438;--encre:#FFEFF3;--doux:#D39CAE;--accent:#FF4F5E;--surAccent:#2B0207;--voile:color-mix(in srgb,#FF4F5E 14%,#2A101C);
+--face:#FBE9EC;--surFace:#23060F;--dos:#4A1A2C;--titre:"Futura","Avenir Next",sans-serif;--police:"Avenir Next",-apple-system,system-ui,sans-serif;--decor:none;--rayon:14px}
+.doux{color:var(--doux)}.pose{display:flex;flex-direction:column;align-items:center;gap:4px}.pose small{color:var(--doux);font-size:12px;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zones{display:flex;flex-direction:column;gap:7px;width:100%}.zone{background:var(--carte);border:1.5px solid var(--trait);border-radius:12px;padding:8px 10px}.zone.ici{border-color:var(--accent);background:var(--voile)}.zone.saute .lgn{opacity:.35}.nm{display:flex;justify-content:space-between;font-weight:700;font-size:14px}.nm em{font-style:normal;color:var(--doux);font-weight:600}.lgn{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;--cw:36px;min-height:44px;align-items:center}.inf{color:var(--doux);font-size:13px}
+.c.zero{background:#111;color:#fff;border:2px solid #fff}.c.spe{background:#FFE08A}.c.malus{background:#8E1230;color:#fff}.c.action{background:#5B4BD6;color:#fff}.gros{font-size:.8em}.c .p{font-size:7.5px;bottom:2px}.c.faux{outline:3px solid #fff}.btn.vise{min-height:44px;padding:6px;margin-top:8px;font-size:15px;max-width:none}.hero{--cw:50px}.retour{color:var(--doux)}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home">
+    <header class="tete"><div class="hero" id="hero"></div><h1>Vengeance</h1><p class="sub">Flip 7, en plus méchant : rester ne protège plus de rien.</p></header>
+    <div class="panel"><h3>Mode de jeu</h3><div class="modes" id="segMode"></div></div>
+    <div class="panel" id="panBots"><h3 id="botsTitle"></h3><div class="seg" id="segBots"></div></div>
+    <div class="panel" id="panLevel"><h3>Niveau des ordinateurs</h3><div class="seg" id="segLevel"></div></div>
+    <div id="options"></div>
+    <div class="panel"><h3><label for="n1">Ton prénom</label></h3><input class="txt" id="n1" maxlength="14" autocomplete="off" placeholder="Joueur 1"></div>
+    <div class="panel" id="onlinePanel" hidden>
+      <h3>Compte pour jouer en ligne</h3>
+      <div id="olLogin"><form id="formLogin">
+        <input class="txt" id="olEmail" type="email" autocomplete="username" autocapitalize="none" placeholder="E-mail du compte" aria-label="E-mail du compte">
+        <input class="txt" id="olPwd" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe">
+        <button class="btn sun" id="btnOlLogin" type="submit">Se connecter</button></form></div>
+      <div id="olIn" hidden>
+        <p class="olwho">Connecté : <b id="olWho"></b> <button class="linkbtn" id="btnOlLogout">Se déconnecter</button></p>
+        <h3>Rejoindre une partie</h3>
+        <div class="olrow"><input class="txt" id="olCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Code" aria-label="Code de la partie"><button class="btn ghost" id="btnOlJoin">Rejoindre</button></div>
+        <button class="btn ghost" id="btnOlPlateau">Afficher en plateau (iPad)</button>
+        <p class="olhint">Plateau : l'écran montre la partie du code tapé, sans y jouer.</p>
+        <h3>Parties en cours</h3><div id="olList"></div>
+      </div>
+      <p class="olerr" id="olErr" role="alert" hidden></p>
+    </div>
+    <button class="btn sun" id="btnNew">Nouvelle partie</button>
+    <button class="btn ghost" id="btnResume" hidden>Reprendre la partie</button>
+    <button class="linkbtn" id="btnRules">Règles du jeu</button>
+    <a class="btn ghost" id="versFlip7" href="../index.html" style="color:var(--encre);text-decoration:none;display:flex;align-items:center;justify-content:center">Revenir à Flip 7</a>
+    <p class="ver" id="ver"></p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="topbar"><div class="round"><b id="titre"></b><small id="sous"></small></div>
+      <button class="iconbtn" id="btnScores" aria-label="Scores">☰</button><button class="iconbtn" id="btnMenu" aria-label="Menu">⋯</button></div>
+    <div id="chrono" hidden><div id="chronoBarre"></div><span id="chronoTxt"></span></div>
+    <div id="scene"><div id="opps"></div><div id="table"></div><div class="msg" id="msg" aria-live="polite"></div><div id="mine"></div></div>
+    <div id="actions"></div>
+  </section>
+</div>
+
+<div id="wait" hidden><div class="veilbox"><h2>Partie <span id="waitCode"></span></h2>
+  <p>Demande à l'autre joueur d'ouvrir Vengeance, de choisir « En ligne », puis de taper ce code et « Rejoindre ».</p><p class="waitdots">En attente de l'autre joueur…</p>
+  <button class="btn ghost" id="btnWaitCancel">Annuler la partie</button><button class="linkbtn" id="btnWaitHome">Revenir à l'accueil (la partie reste ouverte)</button></div></div>
+<div id="offbar" role="status" hidden>Hors ligne : ton coup partira dès le retour du réseau</div>
+<div id="fin" hidden><div class="dlg" id="finCorps"></div></div>
+<dialog id="dlgRules"><div class="dlg"><h2>Règles</h2><div id="regles"></div><button class="btn sun" data-close>Compris</button></div></dialog>
+<dialog id="dlgScores"><div class="dlg"><h2>Scores</h2><div id="scoresBody"></div><button class="btn sun" data-close>Fermer</button></div></dialog>
+<dialog id="dlgMenu"><div class="dlg"><h2>Menu</h2><button class="btn ghost" id="btnMenuRules">Règles</button><button class="btn ghost" id="btnMasque" hidden></button><button class="btn ghost" id="btnQuit">Quitter vers l'accueil</button><button class="btn sun" data-close>Retour à la partie</button></div></dialog>
+<script>window.APP_VERSION = '6'; window.SW_URL = '../sw.js';</script>
+<script src="outils.js?v=6"></script>
+<script src="jeu.js?v=6"></script>
+<script src="vue.js?v=6"></script>
+<script src="en-ligne.js?v=6"></script>
+<script src="noyau.js?v=6"></script>
+</body>
+</html>

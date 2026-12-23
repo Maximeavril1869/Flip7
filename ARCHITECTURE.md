@@ -49,3 +49,16 @@ Palette « Néon » (mode sombre uniquement, iPhone et iPad Pro toujours en somb
 
 Emplacement : `style.css` (variables `--bg`, `--panel`, `--accent`…).
 Polices : Avenir Next, titres Futura (système iOS, rien n'est chargé depuis le réseau).
+
+## Mode Vengeance (`vengeance/`)
+
+Page séparée, ouverte depuis le menu et liée par un retour. Ses règles diffèrent trop pour partager `engine.js`. Elle utilise le noyau commun aux jeux du 23/12/2026 (`noyau.js`, `noyau.css`, `outils.js`, `en-ligne.js`, identiques à ceux de PlisPiquants et des suivants), avec :
+
+- `jeu.js` : moteur pur (`newRound`, `attend`, `act`, `bot`, `winners`), état JSON ;
+- `vue.js` : affichage et règles ;
+- table `parties` : `jeu = 'flip7vengeance'`, les parties ne se mélangent pas avec celles de Flip 7 ;
+- service worker : celui de la racine (`window.SW_URL = '../sw.js'`), qui met aussi ces fichiers en cache. `APP_VERSION` de `vengeance/index.html` suit celle de `app.js`.
+
+## Cache partagé entre applications
+
+Toutes les applications du compte partagent la même origine GitHub Pages. `sw.js` ne doit donc effacer que ses propres anciens caches (préfixe `flip7-v`), jamais ceux des autres.
