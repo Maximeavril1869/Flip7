@@ -1,9 +1,9 @@
 /* Service worker : le jeu fonctionne hors ligne une fois chargé. */
-const VERSION = 'flip7-v6';
+const VERSION = 'flip7-v7';
 const FILES = [
-  './', './index.html', './style.css?v=6', './engine.js?v=6', './en-ligne.js?v=6', './app.js?v=6', './manifest.webmanifest',
+  './', './index.html', './style.css?v=7', './engine.js?v=7', './en-ligne.js?v=7', './app.js?v=7', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
-  './vengeance/', './vengeance/index.html', './vengeance/outils.js?v=6', './vengeance/jeu.js?v=6', './vengeance/vue.js?v=6', './vengeance/en-ligne.js?v=6', './vengeance/noyau.js?v=6', './vengeance/noyau.css?v=6'
+  './vengeance/', './vengeance/index.html', './vengeance/outils.js?v=7', './vengeance/jeu.js?v=7', './vengeance/vue.js?v=7', './vengeance/en-ligne.js?v=7', './vengeance/noyau.js?v=7', './vengeance/noyau.css?v=7'
 ];
 
 self.addEventListener('install', e => {

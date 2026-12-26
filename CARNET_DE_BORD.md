@@ -39,3 +39,7 @@
 3. `sw.js` n'efface plus que les caches dont le nom commence par `flip7-v`.
 4. `APP_VERSION` 6 (Flip 7 et Vengeance), cache `flip7-v6`, fichiers `?v=6`.
 5. Tests : moteurs, parcours solo et en ligne du mode Vengeance, en ligne de Flip 7.
+
+## 2026-12-26 — 7 : plus de zoom au double appui
+
+- Correction : un double appui zoomait l’écran sur iPhone. `touch-action: manipulation` posé sur tous les éléments, et garde sur `touchend` (le second appui est rejoué en clic).

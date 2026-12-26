@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="icon" href="../icons/icon-192.png">
 <title>Vengeance</title>
-<link rel="stylesheet" href="noyau.css?v=6">
+<link rel="stylesheet" href="noyau.css?v=7">
 <style>
 /* Identité propre au jeu */
 :root{--fond:#160710;--carte:#2A101C;--trait:#5A2438;--encre:#FFEFF3;--doux:#D39CAE;--accent:#FF4F5E;--surAccent:#2B0207;--voile:color-mix(in srgb,#FF4F5E 14%,#2A101C);
@@ -22,6 +22,19 @@
 .zones{display:flex;flex-direction:column;gap:7px;width:100%}.zone{background:var(--carte);border:1.5px solid var(--trait);border-radius:12px;padding:8px 10px}.zone.ici{border-color:var(--accent);background:var(--voile)}.zone.saute .lgn{opacity:.35}.nm{display:flex;justify-content:space-between;font-weight:700;font-size:14px}.nm em{font-style:normal;color:var(--doux);font-weight:600}.lgn{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;--cw:36px;min-height:44px;align-items:center}.inf{color:var(--doux);font-size:13px}
 .c.zero{background:#111;color:#fff;border:2px solid #fff}.c.spe{background:#FFE08A}.c.malus{background:#8E1230;color:#fff}.c.action{background:#5B4BD6;color:#fff}.gros{font-size:.8em}.c .p{font-size:7.5px;bottom:2px}.c.faux{outline:3px solid #fff}.btn.vise{min-height:44px;padding:6px;margin-top:8px;font-size:15px;max-width:none}.hero{--cw:50px}.retour{color:var(--doux)}
 </style>
+<style>*{touch-action:manipulation}</style>
+<script>
+/* Pas de zoom au double appui (iPhone) : le second appui rapproché est annulé puis rejoué en clic. */
+(function(){var t=0,x=0,y=0,sx=0,sy=0,deux=false;
+document.addEventListener('touchstart',function(e){deux=e.touches.length>1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+document.addEventListener('touchend',function(e){var p=e.changedTouches[0],n=Date.now(),c=e.target,
+double=!deux&&n-t<350&&Math.abs(p.clientX-x)<40&&Math.abs(p.clientY-y)<40&&Math.abs(p.clientX-sx)<10&&Math.abs(p.clientY-sy)<10;
+t=n;x=p.clientX;y=p.clientY;
+if(!double||!e.cancelable||!c.closest||c.closest('input,textarea,select,label,a,[disabled],[contenteditable]'))return;
+e.preventDefault();
+c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:p.clientX,clientY:p.clientY}));
+},{passive:false});})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -72,11 +85,11 @@
 <dialog id="dlgRules"><div class="dlg"><h2>Règles</h2><div id="regles"></div><button class="btn sun" data-close>Compris</button></div></dialog>
 <dialog id="dlgScores"><div class="dlg"><h2>Scores</h2><div id="scoresBody"></div><button class="btn sun" data-close>Fermer</button></div></dialog>
 <dialog id="dlgMenu"><div class="dlg"><h2>Menu</h2><button class="btn ghost" id="btnMenuRules">Règles</button><button class="btn ghost" id="btnMasque" hidden></button><button class="btn ghost" id="btnQuit">Quitter vers l'accueil</button><button class="btn sun" data-close>Retour à la partie</button></div></dialog>
-<script>window.APP_VERSION = '6'; window.SW_URL = '../sw.js';</script>
-<script src="outils.js?v=6"></script>
-<script src="jeu.js?v=6"></script>
-<script src="vue.js?v=6"></script>
-<script src="en-ligne.js?v=6"></script>
-<script src="noyau.js?v=6"></script>
+<script>window.APP_VERSION = '7'; window.SW_URL = '../sw.js';</script>
+<script src="outils.js?v=7"></script>
+<script src="jeu.js?v=7"></script>
+<script src="vue.js?v=7"></script>
+<script src="en-ligne.js?v=7"></script>
+<script src="noyau.js?v=7"></script>
 </body>
 </html>
